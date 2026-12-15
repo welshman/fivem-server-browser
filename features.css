@@ -59,6 +59,10 @@
   backdrop-filter: blur(4px);
 }
 
+.shortcut-overlay[hidden] {
+  display: none;
+}
+
 .shortcut-dialog {
   width: min(430px, 100%);
   overflow: hidden;

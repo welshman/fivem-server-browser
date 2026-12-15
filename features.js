@@ -149,10 +149,8 @@ function addFavoritesShortcut() {
   }, 1500);
 }
 
-addFavoritesShortcut();
-
 function buildShortcutDialog() {
-  if (document.getElementById("shortcutOverlay")) return;
+  if (document.getElementById("shortcutOverlay")) return null;
 
   const overlay = document.createElement("div");
   overlay.id = "shortcutOverlay";
@@ -177,23 +175,46 @@ function buildShortcutDialog() {
     </div>`;
   document.body.append(overlay);
 
-  const close = () => { overlay.hidden = true; };
+  const open = () => {
+    overlay.hidden = false;
+    overlay.querySelector("[data-close-shortcuts]")?.focus();
+  };
+
+  const close = () => {
+    overlay.hidden = true;
+  };
+
   overlay.addEventListener("click", (event) => {
     if (event.target === overlay || event.target.closest("[data-close-shortcuts]")) close();
   });
+
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !overlay.hidden) close();
   });
-  overlay._close = close;
+
+  const actions = document.querySelector(".quick-actions");
+  if (actions && !document.getElementById("shortcutButton")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "shortcutButton";
+    button.className = "toolbar-button";
+    button.textContent = "Shortcuts";
+    button.title = "Show keyboard shortcuts";
+    button.addEventListener("click", open);
+    actions.append(button);
+  }
+
+  return { open, close };
 }
 
-buildShortcutDialog();
+addFavoritesShortcut();
+const shortcuts = buildShortcutDialog();
 
 document.addEventListener("keydown", (event) => {
   const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName);
   if (event.key === "?" && !typing) {
-    const overlay = document.getElementById("shortcutOverlay");
-    if (overlay) { event.preventDefault(); overlay.hidden = false; }
+    event.preventDefault();
+    shortcuts?.open();
   }
 });
 
