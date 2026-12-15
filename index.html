@@ -5,18 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0f1115">
   <meta name="description" content="A fast, filterable browser for FiveM Legacy and Enhanced servers.">
+  <meta property="og:title" content="FiveM Server Browser">
+  <meta property="og:description" content="Browse FiveM Legacy and Enhanced servers with live player counts, filters, favourites, and one-click connect links.">
+  <meta property="og:type" content="website">
   <title>FiveM Server Browser</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="enhancements.css">
 </head>
 <body data-edition="legacy">
   <header class="topbar">
-    <div class="brand">
+    <a class="brand" href="./" aria-label="FiveM Server Browser home">
       <div class="brand-mark" aria-hidden="true"><span>5</span></div>
       <div class="brand-copy"><strong>FiveM</strong><span>Server Browser</span></div>
-    </div>
+    </a>
 
     <div class="global-stats" aria-live="polite">
       <div class="stat-pill"><span class="stat-dot"></span><strong id="totalPlayers">0</strong><span>players online</span></div>
@@ -38,7 +43,7 @@
       <div>
         <p class="eyebrow" id="editionEyebrow">FiveM Legacy ecosystem</p>
         <h1>Find your next server</h1>
-        <p class="subtitle">Browse every public server, compare live populations, and connect in one click.</p>
+        <p class="subtitle">Browse public servers, compare live populations, save favourites, and connect in one click.</p>
       </div>
 
       <div class="search-sort">
@@ -54,9 +59,16 @@
             <option value="players-desc">Players: high to low</option>
             <option value="players-asc">Players: low to high</option>
             <option value="name-asc">Name: A–Z</option>
+            <option value="name-desc">Name: Z–A</option>
             <option value="slots-desc">Max slots</option>
+            <option value="fill-desc">Most full</option>
           </select>
         </label>
+
+        <div class="quick-actions">
+          <button class="toolbar-button" id="randomServer" type="button" title="Open a random matching server">Random</button>
+          <button class="toolbar-button" id="shareView" type="button" title="Copy a link to this exact view">Share view</button>
+        </div>
       </div>
     </section>
 
@@ -73,9 +85,14 @@
         </div>
 
         <section class="filter-group">
-          <h3>Player count</h3>
+          <h3>Quick filters</h3>
+          <label class="check-row"><input id="favoritesOnly" type="checkbox"><span>Favourites only <span id="favoriteCount" class="filter-inline-count">0</span></span></label>
           <label class="check-row"><input id="hideEmpty" type="checkbox"><span>Hide empty servers</span></label>
           <label class="check-row"><input id="hideFull" type="checkbox"><span>Hide full servers</span></label>
+        </section>
+
+        <section class="filter-group">
+          <h3>Player count</h3>
           <div class="range-block">
             <div class="range-labels"><span>Minimum</span><output id="minPlayersValue">0</output></div>
             <input id="minPlayers" type="range" min="0" max="2048" value="0" step="1">
@@ -84,6 +101,19 @@
             <div class="range-labels"><span>Maximum</span><output id="maxPlayersValue">2048</output></div>
             <input id="maxPlayers" type="range" min="0" max="2048" value="2048" step="1">
           </div>
+        </section>
+
+        <section class="filter-group">
+          <h3>Game build</h3>
+          <select id="gameBuildFilter" class="filter-select">
+            <option value="">Any build</option>
+          </select>
+        </section>
+
+        <section class="filter-group">
+          <h3>Server features</h3>
+          <label class="check-row"><input id="oneSyncOnly" type="checkbox"><span>OneSync enabled</span></label>
+          <label class="check-row"><input id="pureModeOnly" type="checkbox"><span>Pure mode enabled</span></label>
         </section>
 
         <section class="filter-group"><h3>Locale</h3><div id="localeFilters" class="chip-list"></div></section>
@@ -97,7 +127,13 @@
       <section class="results-panel">
         <div class="results-toolbar">
           <div><strong id="resultCount">0 servers</strong><span id="resultSummary">Loading server data…</span></div>
-          <div class="view-note">Live data refreshed hourly</div>
+          <div class="results-actions">
+            <div class="view-switch" role="group" aria-label="Display mode">
+              <button class="view-button" type="button" data-view="list" aria-label="List view" title="List view">☰</button>
+              <button class="view-button" type="button" data-view="grid" aria-label="Grid view" title="Grid view">▦</button>
+            </div>
+            <span class="view-note">Refreshed hourly</span>
+          </div>
         </div>
 
         <div id="errorBanner" class="error-banner" hidden></div>
@@ -115,12 +151,17 @@
     </div>
   </main>
 
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top" title="Back to top">↑</button>
+
   <div class="drawer-overlay" id="drawerOverlay" hidden></div>
 
   <aside class="server-drawer" id="serverDrawer" aria-hidden="true" aria-labelledby="drawerTitle">
     <div class="drawer-topbar">
       <span class="drawer-label">Server details</span>
-      <button class="icon-button" id="closeDrawer" type="button" aria-label="Close server details">✕</button>
+      <div class="drawer-actions">
+        <button class="icon-button" id="shareServer" type="button" aria-label="Share this server" title="Share this server">↗</button>
+        <button class="icon-button" id="closeDrawer" type="button" aria-label="Close server details">✕</button>
+      </div>
     </div>
     <div id="drawerContent" class="drawer-content"></div>
   </aside>
