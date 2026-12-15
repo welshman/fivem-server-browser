@@ -135,6 +135,45 @@ if (drawer) {
   new MutationObserver(() => { if (!drawer.classList.contains("open")) document.title = "FiveM Server Browser"; }).observe(drawer, { attributes: true, attributeFilter: ["class"] });
 }
 
+/* Paste a cfx.re/join link (or a connect command) into search to find that server. */
+const searchField = document.getElementById("searchInput");
+
+if (searchField) {
+  searchField.addEventListener("input", () => {
+    const match = searchField.value.match(/cfx\.re\/join\/([a-z0-9]+)/i);
+    if (match && searchField.value.trim() !== match[1]) searchField.value = match[1];
+  });
+
+  searchField.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && searchField.value) {
+      event.stopPropagation();
+      searchField.value = "";
+      searchField.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+}
+
+/* Friendly language names as tooltips on locale filter chips. */
+let languageNames = null;
+try { languageNames = new Intl.DisplayNames(["en"], { type: "language" }); } catch { languageNames = null; }
+
+function labelLocaleChips() {
+  if (!languageNames) return;
+  for (const chip of document.querySelectorAll("[data-locale]")) {
+    if (chip.title) continue;
+    try {
+      const name = languageNames.of(chip.dataset.locale.replace("_", "-"));
+      if (name && name !== chip.dataset.locale) chip.title = name;
+    } catch { /* unknown locale code */ }
+  }
+}
+
+const localeList = document.getElementById("localeFilters");
+if (localeList) {
+  new MutationObserver(labelLocaleChips).observe(localeList, { childList: true });
+  labelLocaleChips();
+}
+
 function buildShortcutDialog() {
   if (document.getElementById("shortcutOverlay")) return null;
 
@@ -150,13 +189,14 @@ function buildShortcutDialog() {
       </div>
       <dl class="shortcut-list">
         <dt>Focus search</dt><dd>/ or Ctrl K</dd>
+        <dt>Clear search</dt><dd>Esc (in search)</dd>
         <dt>Move through servers</dt><dd>↑ / ↓</dd>
         <dt>Open selected server</dt><dd>Enter</dd>
         <dt>Toggle grid view</dt><dd>G</dd>
         <dt>Close drawer or dialog</dt><dd>Esc</dd>
         <dt>Show this help</dt><dd>?</dd>
       </dl>
-      <p class="shortcut-hint">Shortcuts are disabled while typing in a search field.</p>
+      <p class="shortcut-hint">Tip: paste a cfx.re/join link into search to find that server.</p>
     </div>`;
   document.body.append(overlay);
 

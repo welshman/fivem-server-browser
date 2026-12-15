@@ -5,7 +5,6 @@
 
 .update-badge.stale, .update-badge.stale .refresh-icon { color: #ffb86b; }
 
-/* Cleaner search toolbar: full-width search on top, sort and actions beneath. */
 .browser-header { align-items: flex-end; }
 .hero-copy { min-width: 0; }
 .search-sort { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: min(560px, 100%); flex: 0 1 560px; }
@@ -27,6 +26,13 @@
 .shortcut-list dd { color: var(--text); font-family: var(--mono); text-align: right; }
 .shortcut-hint { margin: 0; padding: 0 17px 16px; color: var(--muted-2); font-size: 10px; }
 
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.search-box input:focus-visible { outline: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
 @media (max-width: 1180px) {
   .search-sort { width: 100%; flex-basis: auto; }
   .search-controls .quick-actions { display: flex; }
@@ -37,4 +43,8 @@
   .search-controls .sort-control { flex: 1 1 100%; }
   .search-controls .quick-actions { flex: 1 1 100%; }
   .search-controls .quick-actions .toolbar-button { flex: 1; }
+
+  .server-row { grid-template-columns: 50px minmax(0, 1fr) auto; }
+  .server-row .server-population { display: block; grid-column: 2; grid-row: 2; }
+  .server-row .quick-connect { display: inline-flex; grid-column: 3; grid-row: 1 / span 2; align-self: center; }
 }
