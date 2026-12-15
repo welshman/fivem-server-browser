@@ -21,3 +21,94 @@
 .player-search:focus {
   border-color: var(--accent);
 }
+
+.quick-favorites {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quick-favorites .favorite-total {
+  display: inline-grid;
+  min-width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.update-badge.stale {
+  color: #ffb86b;
+}
+
+.update-badge.stale .refresh-icon {
+  color: #ffb86b;
+}
+
+.shortcut-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(4, 6, 9, 0.74);
+  backdrop-filter: blur(4px);
+}
+
+.shortcut-dialog {
+  width: min(430px, 100%);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.shortcut-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 17px;
+  border-bottom: 1px solid var(--border);
+}
+
+.shortcut-heading strong {
+  font-size: 14px;
+}
+
+.shortcut-list {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0;
+  margin: 0;
+  padding: 8px 17px 17px;
+}
+
+.shortcut-list dt,
+.shortcut-list dd {
+  margin: 0;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+
+.shortcut-list dt {
+  color: var(--muted);
+}
+
+.shortcut-list dd {
+  color: var(--text);
+  font-family: var(--mono);
+  text-align: right;
+}
+
+.shortcut-hint {
+  margin: 0;
+  padding: 0 17px 16px;
+  color: var(--muted-2);
+  font-size: 10px;
+}

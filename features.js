@@ -113,3 +113,98 @@ if (drawer) {
     }
   }).observe(drawer, { attributes: true, attributeFilter: ["class"] });
 }
+
+function favoriteCount() {
+  try {
+    const stored = JSON.parse(localStorage.getItem("fivem-favorites") || "[]");
+    return Array.isArray(stored) ? stored.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function addFavoritesShortcut() {
+  const actions = document.querySelector(".quick-actions");
+  if (!actions || document.getElementById("quickFavorites")) return;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = "quickFavorites";
+  button.className = "toolbar-button quick-favorites";
+  button.title = "Show only favourite servers";
+  button.innerHTML = `Favourites <span class="favorite-total">${favoriteCount()}</span>`;
+  button.addEventListener("click", () => {
+    const checkbox = document.getElementById("favoritesOnly");
+    if (!checkbox) return;
+    checkbox.checked = !checkbox.checked;
+    checkbox.dispatchEvent(new Event("change", { bubbles: true }));
+    button.classList.toggle("active", checkbox.checked);
+    document.querySelector(".results-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  actions.prepend(button);
+  setInterval(() => {
+    const total = button.querySelector(".favorite-total");
+    if (total) total.textContent = String(favoriteCount());
+  }, 1500);
+}
+
+addFavoritesShortcut();
+
+function buildShortcutDialog() {
+  if (document.getElementById("shortcutOverlay")) return;
+
+  const overlay = document.createElement("div");
+  overlay.id = "shortcutOverlay";
+  overlay.className = "shortcut-overlay";
+  overlay.hidden = true;
+  overlay.innerHTML = `
+    <div class="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcutTitle">
+      <div class="shortcut-heading">
+        <strong id="shortcutTitle">Keyboard shortcuts</strong>
+        <button class="icon-button" type="button" data-close-shortcuts aria-label="Close shortcuts">✕</button>
+      </div>
+      <dl class="shortcut-list">
+        <dt>Focus search</dt><dd>/ or Ctrl K</dd>
+        <dt>Move through servers</dt><dd>↑ / ↓</dd>
+        <dt>Open selected server</dt><dd>Enter</dd>
+        <dt>Random server</dt><dd>R</dd>
+        <dt>Toggle grid view</dt><dd>G</dd>
+        <dt>Close drawer or dialog</dt><dd>Esc</dd>
+        <dt>Show this help</dt><dd>?</dd>
+      </dl>
+      <p class="shortcut-hint">Shortcuts are disabled while typing in a search field.</p>
+    </div>`;
+  document.body.append(overlay);
+
+  const close = () => { overlay.hidden = true; };
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay || event.target.closest("[data-close-shortcuts]")) close();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !overlay.hidden) close();
+  });
+  overlay._close = close;
+}
+
+buildShortcutDialog();
+
+document.addEventListener("keydown", (event) => {
+  const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName);
+  if (event.key === "?" && !typing) {
+    const overlay = document.getElementById("shortcutOverlay");
+    if (overlay) { event.preventDefault(); overlay.hidden = false; }
+  }
+});
+
+function checkFreshness() {
+  if (typeof state === "undefined" || !state.meta?.generatedAt) return;
+  const badge = document.getElementById("lastUpdated")?.parentElement;
+  if (!badge) return;
+  const ageHours = (Date.now() - new Date(state.meta.generatedAt).getTime()) / 3600000;
+  badge.classList.toggle("stale", ageHours >= 2);
+  if (ageHours >= 2) badge.title = "Server data is more than two hours old. Check the GitHub Action.";
+}
+
+setInterval(checkFreshness, 30000);
+checkFreshness();
