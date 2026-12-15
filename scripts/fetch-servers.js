@@ -75,6 +75,11 @@ function isEnabled(value) {
   return ["1", "true", "yes", "on", "enabled"].includes(normalized);
 }
 
+function safeImageUrl(value) {
+  const url = String(value || "").trim();
+  return /^https:\/\/[^\s"'<>]+$/i.test(url) ? url : "";
+}
+
 function shardKey(endpoint) {
   const first = String(endpoint).charAt(0).toLowerCase();
   return /[a-z0-9]/.test(first) ? first : "_";
@@ -203,14 +208,18 @@ function normalizeServer(rawServer) {
     ? data.connectEndPoints.map((entry) => redactSecrets(entry).trim()).filter(Boolean)
     : [];
 
+  // Since the Cfx Portal metadata change, the logo lives in the icon_url server variable.
+  const icon = safeImageUrl(vars.icon_url)
+    || (iconVersion > 0
+      ? `https://frontend.cfx-services.net/api/servers/icon/${encodeURIComponent(endpoint)}/${iconVersion}.png`
+      : "");
+
   const list = {
     endpoint,
     name: stripColorCodes(vars.sv_projectName || data.hostname || "Unnamed server"),
     rawName: redactSecrets(vars.sv_projectName || data.hostname || "Unnamed server"),
     description: stripColorCodes(vars.sv_projectDesc || ""),
-    icon: iconVersion > 0
-      ? `https://frontend.cfx-services.net/api/servers/icon/${encodeURIComponent(endpoint)}/${iconVersion}.png`
-      : "",
+    icon,
     locale,
     tags,
     players,
@@ -228,6 +237,7 @@ function normalizeServer(rawServer) {
     upvotePower: Math.max(0, Number(data.upvotePower) || 0),
     burstPower: Math.max(0, Number(data.burstPower) || 0),
     protocol: Math.max(0, Number(data.protocol) || 0),
+    banner: safeImageUrl(vars.banner_detail),
     resources,
     playersList,
     connectEndpoints
@@ -280,17 +290,15 @@ async function writeDetailShards(edition, entries) {
 
 async function probeIcons(entries) {
   const withIcon = entries.filter((entry) => entry.list.icon);
-  console.log(`Icon check: ${withIcon.length} of ${entries.length} servers report an icon version`);
+  console.log(`Icon check: ${withIcon.length} of ${entries.length} servers have an icon URL`);
 
-  const samples = withIcon.slice(0, 5);
-
-  for (const { list } of samples) {
+  for (const { list } of withIcon.slice(0, 3)) {
     try {
       const response = await fetch(list.icon, { method: "GET", redirect: "follow" });
       const bytes = (await response.arrayBuffer()).byteLength;
-      console.log(`Icon probe ${list.endpoint}: HTTP ${response.status} ${response.headers.get("content-type") || "no content-type"} ${bytes} bytes -> ${list.icon}`);
+      console.log(`Icon probe ${list.endpoint}: HTTP ${response.status} ${response.headers.get("content-type") || "no content-type"} ${bytes} bytes`);
     } catch (error) {
-      console.log(`Icon probe ${list.endpoint}: failed (${error.message}) -> ${list.icon}`);
+      console.log(`Icon probe ${list.endpoint}: failed (${error.message})`);
     }
   }
 }
