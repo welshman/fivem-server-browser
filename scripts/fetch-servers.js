@@ -10,6 +10,7 @@ const SOURCES = [
 ];
 
 const DATA_DIR = path.join(process.cwd(), "data");
+const SECRET_PATTERN = /cfxk_[A-Za-z0-9_-]{8,}/gi;
 
 const PROTO = `
 syntax = "proto3";
@@ -51,8 +52,12 @@ message Server {
 const root = protobuf.parse(PROTO).root;
 const ServerMessage = root.lookupType("master.Server");
 
+function redactSecrets(value) {
+  return String(value || "").replace(SECRET_PATTERN, "cfxk_[REDACTED]");
+}
+
 function stripColorCodes(value) {
-  return String(value || "").replace(/\^[0-9]/g, "").replace(/\s+/g, " ").trim();
+  return redactSecrets(value).replace(/\^[0-9]/g, "").replace(/\s+/g, " ").trim();
 }
 
 function splitTags(value) {
@@ -162,8 +167,7 @@ function normalizeServer(rawServer) {
     return null;
   }
 
-  const enhanced = Boolean(data.enhancedHostSupport)
-    || /enhanced/.test(gameIdentity)
+  const enhanced = /gta5enhanced|gta5[_-]enhanced|enhanced/.test(gameIdentity)
     || isEnabled(vars.sv_enhanced)
     || isEnabled(vars.enhanced);
 
@@ -186,11 +190,11 @@ function normalizeServer(rawServer) {
     : [];
 
   const resources = Array.isArray(data.resources)
-    ? [...new Set(data.resources.map((resource) => String(resource).trim()).filter(Boolean))].sort()
+    ? [...new Set(data.resources.map((resource) => redactSecrets(resource).trim()).filter(Boolean))].sort()
     : [];
 
   const connectEndpoints = Array.isArray(data.connectEndPoints)
-    ? data.connectEndPoints.map((entry) => String(entry).trim()).filter(Boolean)
+    ? data.connectEndPoints.map((entry) => redactSecrets(entry).trim()).filter(Boolean)
     : [];
 
   return {
@@ -198,9 +202,9 @@ function normalizeServer(rawServer) {
     joinId: endpoint,
     joinUrl: `https://cfx.re/join/${encodeURIComponent(endpoint)}`,
     name: stripColorCodes(vars.sv_projectName || data.hostname || "Unnamed server"),
-    rawName: String(vars.sv_projectName || data.hostname || "Unnamed server"),
+    rawName: redactSecrets(vars.sv_projectName || data.hostname || "Unnamed server"),
     description: stripColorCodes(vars.sv_projectDesc || ""),
-    rawDescription: String(vars.sv_projectDesc || ""),
+    rawDescription: redactSecrets(vars.sv_projectDesc || ""),
     iconVersion,
     icon: iconVersion > 0
       ? `https://frontend.cfx-services.net/api/servers/icon/${encodeURIComponent(endpoint)}/${iconVersion}.png`
@@ -211,10 +215,10 @@ function normalizeServer(rawServer) {
     maxPlayers,
     gametype,
     mapname: stripColorCodes(data.mapname || ""),
-    gameBuild: String(vars.sv_enforceGameBuild || "").trim(),
+    gameBuild: redactSecrets(vars.sv_enforceGameBuild || "").trim(),
     oneSync: isEnabled(vars.onesync_enabled) || isEnabled(vars.onesync),
     pureMode: isEnabled(vars.sv_pureMode) || isEnabled(vars.pureMode),
-    serverVersion: String(data.server || "").trim(),
+    serverVersion: redactSecrets(data.server || "").trim(),
     upvotePower: Math.max(0, Number(data.upvotePower) || 0),
     burstPower: Math.max(0, Number(data.burstPower) || 0),
     protocol: Math.max(0, Number(data.protocol) || 0),
@@ -235,9 +239,10 @@ function calculateStats(servers) {
 
 async function writeJson(filename, value, pretty = false) {
   const target = path.join(DATA_DIR, filename);
+  const sanitize = (key, item) => typeof item === "string" ? redactSecrets(item) : item;
   const contents = pretty
-    ? `${JSON.stringify(value, null, 2)}\n`
-    : JSON.stringify(value);
+    ? `${JSON.stringify(value, sanitize, 2)}\n`
+    : JSON.stringify(value, sanitize);
 
   await fs.writeFile(target, contents, "utf8");
   console.log(`Wrote ${filename} (${(Buffer.byteLength(contents) / 1024 / 1024).toFixed(2)} MB)`);
