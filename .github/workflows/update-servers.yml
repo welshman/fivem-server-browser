@@ -38,6 +38,10 @@ jobs:
       - name: Fetch and decode server list
         run: npm run fetch
 
+      - name: Icon diagnostics
+        continue-on-error: true
+        run: node scripts/diagnose-icons.js
+
       - name: Assemble static site
         run: |
           mkdir -p _site
