@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-15T16:13:02.982Z",
+  "source": "https://frontend.cfx-services.net/api/servers/streamRedir/",
+  "totalServers": 29761,
+  "totalPlayers": 159536,
+  "editions": {
+    "legacy": {
+      "servers": 29109,
+      "online": 6442,
+      "players": 159227
+    },
+    "enhanced": {
+      "servers": 652,
+      "online": 94,
+      "players": 309
+    }
+  }
+}
