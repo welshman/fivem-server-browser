@@ -1,0 +1,16 @@
+{
+  "name": "fivem-static-server-browser",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static FiveM server browser with an automated GitHub Actions data pipeline",
+  "main": "scripts/fetch-servers.js",
+  "scripts": {
+    "fetch": "node scripts/fetch-servers.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "protobufjs": "^7.4.0"
+  }
+}
