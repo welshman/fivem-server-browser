@@ -1,9 +1,7 @@
 "use strict";
 
 function copyWithFallback(text) {
-  if (navigator.clipboard?.writeText) {
-    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
-  }
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
   fallbackCopy(text);
   return Promise.resolve();
 }
@@ -38,7 +36,6 @@ function enhanceServerDrawer() {
 
   if (endpoint && !content.querySelector(".extra-connect-actions")) {
     const connectBlock = content.querySelector(".connect-block");
-
     if (connectBlock) {
       const actions = document.createElement("div");
       actions.className = "extra-connect-actions";
@@ -47,33 +44,22 @@ function enhanceServerDrawer() {
       copyJoin.type = "button";
       copyJoin.className = "secondary-button";
       copyJoin.textContent = "Copy join link";
-      copyJoin.addEventListener("click", async () => {
-        await copyWithFallback(`https://cfx.re/join/${endpoint}`);
-        notify("Join link copied");
-      });
+      copyJoin.addEventListener("click", async () => { await copyWithFallback(`https://cfx.re/join/${endpoint}`); notify("Join link copied"); });
 
       const copyEndpoint = document.createElement("button");
       copyEndpoint.type = "button";
       copyEndpoint.className = "secondary-button";
       copyEndpoint.textContent = "Copy endpoint";
-      copyEndpoint.addEventListener("click", async () => {
-        await copyWithFallback(endpoint);
-        notify("Endpoint copied");
-      });
+      copyEndpoint.addEventListener("click", async () => { await copyWithFallback(endpoint); notify("Endpoint copied"); });
 
       actions.append(copyJoin, copyEndpoint);
       connectBlock.append(actions);
     }
   }
 
-  const sections = [...content.querySelectorAll(".detail-section")];
-  const playerSection = sections.find((section) =>
-    section.querySelector("h3")?.textContent.trim().startsWith("Players online")
-  );
-
+  const playerSection = [...content.querySelectorAll(".detail-section")].find((section) => section.querySelector("h3")?.textContent.trim().startsWith("Players online"));
   if (playerSection && !playerSection.querySelector(".player-search")) {
     const list = playerSection.querySelector(".scroll-list");
-
     if (list) {
       const search = document.createElement("input");
       search.type = "search";
@@ -82,9 +68,7 @@ function enhanceServerDrawer() {
       search.autocomplete = "off";
       search.addEventListener("input", () => {
         const query = search.value.trim().toLowerCase();
-        for (const item of list.querySelectorAll(".player-item")) {
-          item.hidden = query.length > 0 && !item.textContent.toLowerCase().includes(query);
-        }
+        for (const item of list.querySelectorAll(".player-item")) item.hidden = query.length > 0 && !item.textContent.toLowerCase().includes(query);
       });
       playerSection.insertBefore(search, list);
     }
@@ -95,58 +79,14 @@ function enhanceServerDrawer() {
 }
 
 const drawerContent = document.getElementById("drawerContent");
-
 if (drawerContent) {
-  new MutationObserver(enhanceServerDrawer).observe(drawerContent, {
-    childList: true,
-    subtree: true
-  });
+  new MutationObserver(enhanceServerDrawer).observe(drawerContent, { childList: true, subtree: true });
   enhanceServerDrawer();
 }
 
 const drawer = document.getElementById("serverDrawer");
-
 if (drawer) {
-  new MutationObserver(() => {
-    if (!drawer.classList.contains("open")) {
-      document.title = "FiveM Server Browser";
-    }
-  }).observe(drawer, { attributes: true, attributeFilter: ["class"] });
-}
-
-function favoriteCount() {
-  try {
-    const stored = JSON.parse(localStorage.getItem("fivem-favorites") || "[]");
-    return Array.isArray(stored) ? stored.length : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function addFavoritesShortcut() {
-  const actions = document.querySelector(".quick-actions");
-  if (!actions || document.getElementById("quickFavorites")) return;
-
-  const button = document.createElement("button");
-  button.type = "button";
-  button.id = "quickFavorites";
-  button.className = "toolbar-button quick-favorites";
-  button.title = "Show only favourite servers";
-  button.innerHTML = `Favourites <span class="favorite-total">${favoriteCount()}</span>`;
-  button.addEventListener("click", () => {
-    const checkbox = document.getElementById("favoritesOnly");
-    if (!checkbox) return;
-    checkbox.checked = !checkbox.checked;
-    checkbox.dispatchEvent(new Event("change", { bubbles: true }));
-    button.classList.toggle("active", checkbox.checked);
-    document.querySelector(".results-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
-  actions.prepend(button);
-  setInterval(() => {
-    const total = button.querySelector(".favorite-total");
-    if (total) total.textContent = String(favoriteCount());
-  }, 1500);
+  new MutationObserver(() => { if (!drawer.classList.contains("open")) document.title = "FiveM Server Browser"; }).observe(drawer, { attributes: true, attributeFilter: ["class"] });
 }
 
 function buildShortcutDialog() {
@@ -166,7 +106,6 @@ function buildShortcutDialog() {
         <dt>Focus search</dt><dd>/ or Ctrl K</dd>
         <dt>Move through servers</dt><dd>↑ / ↓</dd>
         <dt>Open selected server</dt><dd>Enter</dd>
-        <dt>Random server</dt><dd>R</dd>
         <dt>Toggle grid view</dt><dd>G</dd>
         <dt>Close drawer or dialog</dt><dd>Esc</dd>
         <dt>Show this help</dt><dd>?</dd>
@@ -175,22 +114,11 @@ function buildShortcutDialog() {
     </div>`;
   document.body.append(overlay);
 
-  const open = () => {
-    overlay.hidden = false;
-    overlay.querySelector("[data-close-shortcuts]")?.focus();
-  };
+  const open = () => { overlay.hidden = false; overlay.querySelector("[data-close-shortcuts]")?.focus(); };
+  const close = () => { overlay.hidden = true; };
 
-  const close = () => {
-    overlay.hidden = true;
-  };
-
-  overlay.addEventListener("click", (event) => {
-    if (event.target === overlay || event.target.closest("[data-close-shortcuts]")) close();
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !overlay.hidden) close();
-  });
+  overlay.addEventListener("click", (event) => { if (event.target === overlay || event.target.closest("[data-close-shortcuts]")) close(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !overlay.hidden) close(); });
 
   const actions = document.querySelector(".quick-actions");
   if (actions && !document.getElementById("shortcutButton")) {
@@ -207,15 +135,11 @@ function buildShortcutDialog() {
   return { open, close };
 }
 
-addFavoritesShortcut();
 const shortcuts = buildShortcutDialog();
 
 document.addEventListener("keydown", (event) => {
   const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName);
-  if (event.key === "?" && !typing) {
-    event.preventDefault();
-    shortcuts?.open();
-  }
+  if (event.key === "?" && !typing) { event.preventDefault(); shortcuts?.open(); }
 });
 
 function checkFreshness() {

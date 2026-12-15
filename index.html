@@ -41,7 +41,7 @@
 
   <main class="page-shell">
     <section class="browser-header">
-      <div>
+      <div class="hero-copy">
         <p class="eyebrow" id="editionEyebrow">FiveM Legacy ecosystem</p>
         <h1>Find your next server</h1>
         <p class="subtitle">Browse public servers, compare live populations, save favourites, and connect in one click.</p>
@@ -50,25 +50,26 @@
       <div class="search-sort">
         <label class="search-box" for="searchInput">
           <span class="search-icon" aria-hidden="true">⌕</span>
-          <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Search servers, tags, maps, or cfx.re/join/...">
+          <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Search name, tag, map, or cfx.re/join ID">
           <kbd>/</kbd>
         </label>
 
-        <label class="sort-control">
-          <span>Sort</span>
-          <select id="sortSelect">
-            <option value="players-desc">Players: high to low</option>
-            <option value="players-asc">Players: low to high</option>
-            <option value="name-asc">Name: A–Z</option>
-            <option value="name-desc">Name: Z–A</option>
-            <option value="slots-desc">Max slots</option>
-            <option value="fill-desc">Most full</option>
-          </select>
-        </label>
+        <div class="search-controls">
+          <label class="sort-control">
+            <span>Sort</span>
+            <select id="sortSelect">
+              <option value="players-desc">Players: high to low</option>
+              <option value="players-asc">Players: low to high</option>
+              <option value="name-asc">Name: A–Z</option>
+              <option value="name-desc">Name: Z–A</option>
+              <option value="slots-desc">Max slots</option>
+              <option value="fill-desc">Most full</option>
+            </select>
+          </label>
 
-        <div class="quick-actions">
-          <button class="toolbar-button" id="randomServer" type="button" title="Open a random matching server">Random</button>
-          <button class="toolbar-button" id="shareView" type="button" title="Copy a link to this exact view">Share view</button>
+          <div class="quick-actions">
+            <button class="toolbar-button" id="shareView" type="button" title="Copy a link to this exact view">Share view</button>
+          </div>
         </div>
       </div>
     </section>

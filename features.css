@@ -1,118 +1,40 @@
-.extra-connect-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 8px;
+.extra-connect-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+
+.player-search { width: 100%; height: 36px; margin-bottom: 8px; padding: 0 10px; border: 1px solid var(--border); border-radius: 7px; outline: 0; background: var(--surface); color: var(--text); font-size: 11px; }
+.player-search:focus { border-color: var(--accent); }
+
+.update-badge.stale, .update-badge.stale .refresh-icon { color: #ffb86b; }
+
+/* Cleaner search toolbar: full-width search on top, sort and actions beneath. */
+.browser-header { align-items: flex-end; }
+.hero-copy { min-width: 0; }
+.search-sort { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: min(560px, 100%); flex: 0 1 560px; }
+.search-sort .search-box { flex: none; width: 100%; }
+.search-controls { display: flex; align-items: center; gap: 8px; }
+.search-controls .sort-control { flex: 1 1 auto; min-width: 0; height: 42px; }
+.search-controls .sort-control select { flex: 1; min-width: 0; }
+.search-controls .quick-actions { display: flex; flex: 0 0 auto; gap: 8px; }
+.search-controls .toolbar-button { height: 42px; }
+
+.shortcut-overlay { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(4, 6, 9, 0.74); backdrop-filter: blur(4px); }
+.shortcut-overlay[hidden] { display: none; }
+.shortcut-dialog { width: min(430px, 100%); overflow: hidden; border: 1px solid var(--border-strong); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+.shortcut-heading { display: flex; align-items: center; justify-content: space-between; padding: 15px 17px; border-bottom: 1px solid var(--border); }
+.shortcut-heading strong { font-size: 14px; }
+.shortcut-list { display: grid; grid-template-columns: 1fr auto; gap: 0; margin: 0; padding: 8px 17px 17px; }
+.shortcut-list dt, .shortcut-list dd { margin: 0; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 11px; }
+.shortcut-list dt { color: var(--muted); }
+.shortcut-list dd { color: var(--text); font-family: var(--mono); text-align: right; }
+.shortcut-hint { margin: 0; padding: 0 17px 16px; color: var(--muted-2); font-size: 10px; }
+
+@media (max-width: 1180px) {
+  .search-sort { width: 100%; flex-basis: auto; }
+  .search-controls .quick-actions { display: flex; }
 }
 
-.player-search {
-  width: 100%;
-  height: 36px;
-  margin-bottom: 8px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  outline: 0;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 11px;
-}
-
-.player-search:focus {
-  border-color: var(--accent);
-}
-
-.quick-favorites {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.quick-favorites .favorite-total {
-  display: inline-grid;
-  min-width: 17px;
-  height: 17px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 9px;
-}
-
-.update-badge.stale {
-  color: #ffb86b;
-}
-
-.update-badge.stale .refresh-icon {
-  color: #ffb86b;
-}
-
-.shortcut-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(4, 6, 9, 0.74);
-  backdrop-filter: blur(4px);
-}
-
-.shortcut-overlay[hidden] {
-  display: none;
-}
-
-.shortcut-dialog {
-  width: min(430px, 100%);
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.shortcut-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 15px 17px;
-  border-bottom: 1px solid var(--border);
-}
-
-.shortcut-heading strong {
-  font-size: 14px;
-}
-
-.shortcut-list {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0;
-  margin: 0;
-  padding: 8px 17px 17px;
-}
-
-.shortcut-list dt,
-.shortcut-list dd {
-  margin: 0;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 11px;
-}
-
-.shortcut-list dt {
-  color: var(--muted);
-}
-
-.shortcut-list dd {
-  color: var(--text);
-  font-family: var(--mono);
-  text-align: right;
-}
-
-.shortcut-hint {
-  margin: 0;
-  padding: 0 17px 16px;
-  color: var(--muted-2);
-  font-size: 10px;
+@media (max-width: 820px) {
+  .search-controls { flex-wrap: wrap; }
+  .search-controls .sort-control { flex: 1 1 100%; }
+  .search-controls .quick-actions { flex: 1 1 100%; }
+  .search-controls .quick-actions .toolbar-button { flex: 1; }
 }
