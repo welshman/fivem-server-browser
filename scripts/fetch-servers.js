@@ -278,6 +278,23 @@ async function writeDetailShards(edition, entries) {
   console.log(`Wrote ${shards.size} ${edition} detail shards (${(bytes / 1024 / 1024).toFixed(2)} MB)`);
 }
 
+async function probeIcons(entries) {
+  const withIcon = entries.filter((entry) => entry.list.icon);
+  console.log(`Icon check: ${withIcon.length} of ${entries.length} servers report an icon version`);
+
+  const samples = withIcon.slice(0, 5);
+
+  for (const { list } of samples) {
+    try {
+      const response = await fetch(list.icon, { method: "GET", redirect: "follow" });
+      const bytes = (await response.arrayBuffer()).byteLength;
+      console.log(`Icon probe ${list.endpoint}: HTTP ${response.status} ${response.headers.get("content-type") || "no content-type"} ${bytes} bytes -> ${list.icon}`);
+    } catch (error) {
+      console.log(`Icon probe ${list.endpoint}: failed (${error.message}) -> ${list.icon}`);
+    }
+  }
+}
+
 async function main() {
   await fs.mkdir(DATA_DIR, { recursive: true });
 
@@ -336,6 +353,8 @@ async function main() {
   console.log(`legacy.json ${(legacyBytes / 1024 / 1024).toFixed(2)} MB, enhanced.json ${(enhancedBytes / 1024 / 1024).toFixed(2)} MB`);
   console.log(`Legacy: ${legacy.length} servers, ${meta.editions.legacy.players} players`);
   console.log(`Enhanced: ${enhanced.length} servers, ${meta.editions.enhanced.players} players`);
+
+  await probeIcons(all);
 }
 
 main().catch((error) => {
