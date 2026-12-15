@@ -41,7 +41,7 @@ const elements = {
   errorBanner: document.getElementById("errorBanner"), drawer: document.getElementById("serverDrawer"),
   drawerOverlay: document.getElementById("drawerOverlay"), drawerContent: document.getElementById("drawerContent"),
   closeDrawer: document.getElementById("closeDrawer"), shareServer: document.getElementById("shareServer"),
-  toast: document.getElementById("toast"), randomServer: document.getElementById("randomServer"),
+  toast: document.getElementById("toast"),
   shareView: document.getElementById("shareView"), viewButtons: [...document.querySelectorAll("[data-view]")],
   backToTop: document.getElementById("backToTop")
 };
@@ -224,7 +224,7 @@ function serverRowTemplate(server) {
 function renderServerList() {
   elements.serverList.classList.toggle("grid-view", state.viewMode === "grid");
   if (state.loading) { elements.serverList.innerHTML = Array.from({ length: 6 }, () => '<div class="server-row skeleton-row"></div>').join(""); return; }
-  if (!state.filtered.length) { elements.serverList.innerHTML = `<div class="empty-state"><strong>No servers match your filters</strong><p>Try clearing the search, changing edition, or selecting fewer filters.</p><div class="empty-actions"><button class="secondary-button" type="button" data-clear-all>Clear all filters</button><button class="secondary-button" type="button" data-random-empty>Pick a random server</button></div></div>`; return; }
+  if (!state.filtered.length) { elements.serverList.innerHTML = `<div class="empty-state"><strong>No servers match your filters</strong><p>Try clearing the search, changing edition, or selecting fewer filters.</p><div class="empty-actions"><button class="secondary-button" type="button" data-clear-all>Clear all filters</button></div></div>`; return; }
   const start = (state.page - 1) * PAGE_SIZE; elements.serverList.innerHTML = state.filtered.slice(start, start + PAGE_SIZE).map(serverRowTemplate).join("");
 }
 function paginationItems(current, total) {
@@ -277,7 +277,6 @@ function switchEdition(edition) {
 }
 function updateViewControls() { for (const button of elements.viewButtons) button.classList.toggle("active", button.dataset.view === state.viewMode); elements.serverList.classList.toggle("grid-view", state.viewMode === "grid"); }
 function setViewMode(mode) { state.viewMode = mode === "grid" ? "grid" : "list"; localStorage.setItem("fivem-view", state.viewMode); updateViewControls(); syncUrl(); }
-function randomServer() { const pool = state.filtered.length ? state.filtered : state.servers; if (!pool.length) { showToast("No servers available"); return; } openDrawer(pool[Math.floor(Math.random() * pool.length)]); }
 function debounce(callback, delay) { let timeout; return (...args) => { clearTimeout(timeout); timeout = setTimeout(() => callback(...args), delay); }; }
 
 elements.searchInput.addEventListener("input", debounce((event) => { state.query = event.target.value; state.page = 1; applyFilters(); }, 120));
@@ -296,7 +295,7 @@ elements.clearFilters.addEventListener("click", clearAllFilters);
 elements.mobileFilterButton.addEventListener("click", () => elements.filterPanel.classList.toggle("open"));
 elements.serverList.addEventListener("click", (event) => {
   const favoriteButton = event.target.closest("[data-favorite]"); if (favoriteButton) { event.stopPropagation(); toggleFavorite(favoriteButton.dataset.favorite); return; }
-  if (event.target.closest("[data-clear-all]")) { clearAllFilters(); return; } if (event.target.closest("[data-random-empty]")) { randomServer(); return; }
+  if (event.target.closest("[data-clear-all]")) { clearAllFilters(); return; }
   if (event.target.closest(".quick-connect")) return; const row = event.target.closest("[data-endpoint]"); if (row) openDrawer(findServer(row.dataset.endpoint));
 });
 elements.serverList.addEventListener("keydown", (event) => {
@@ -306,7 +305,7 @@ elements.serverList.addEventListener("keydown", (event) => {
 });
 elements.pagination.addEventListener("click", (event) => { const button = event.target.closest("[data-page]"); if (button && !button.disabled) goToPage(Number(button.dataset.page)); });
 elements.editionButtons.forEach((button) => button.addEventListener("click", () => switchEdition(button.dataset.edition)));
-elements.refreshButton.addEventListener("click", () => refreshAll()); elements.closeDrawer.addEventListener("click", closeDrawer); elements.drawerOverlay.addEventListener("click", closeDrawer); elements.randomServer.addEventListener("click", randomServer);
+elements.refreshButton.addEventListener("click", () => refreshAll()); elements.closeDrawer.addEventListener("click", closeDrawer); elements.drawerOverlay.addEventListener("click", closeDrawer);
 for (const button of elements.viewButtons) button.addEventListener("click", () => setViewMode(button.dataset.view));
 elements.shareView.addEventListener("click", async () => { await copyText(location.href); showToast("View link copied"); });
 elements.shareServer.addEventListener("click", async () => { if (!state.openEndpoint) return; await copyText(location.href); showToast("Server link copied"); });
@@ -319,7 +318,7 @@ window.addEventListener("scroll", () => elements.backToTop.classList.toggle("vis
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeDrawer(); const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName);
   if ((event.key === "/" || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k")) && !typing) { event.preventDefault(); elements.searchInput.focus(); }
-  if (typing) return; if (event.key.toLowerCase() === "r") randomServer(); if (event.key.toLowerCase() === "g") setViewMode(state.viewMode === "grid" ? "list" : "grid");
+  if (typing) return; if (event.key.toLowerCase() === "g") setViewMode(state.viewMode === "grid" ? "list" : "grid");
 });
 
 parseUrlState(); applyControlsFromState(); document.body.dataset.edition = state.edition; document.documentElement.dataset.edition = state.edition; refreshAll();
