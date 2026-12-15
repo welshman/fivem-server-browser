@@ -1,6 +1,6 @@
 "use strict";
 
-/* Replace the generic "FX" placeholder with coloured initials so servers without a loadable icon still look distinct. */
+/* Coloured initials for servers whose icon cannot be loaded. */
 function placeholderFor(name) {
   const clean = String(name || "").replace(/\^[0-9]/g, "").trim();
   const letters = clean.match(/[\p{L}\p{N}]/gu) || [];
@@ -30,3 +30,22 @@ for (const id of ["serverList", "drawerContent"]) {
   if (!target) continue;
   new MutationObserver(() => decoratePlaceholders(target)).observe(target, { childList: true, subtree: true });
 }
+
+/* If the Cfx icon CDN refuses a direct browser request, retry once through a public image proxy. */
+document.addEventListener(
+  "error",
+  (event) => {
+    const image = event.target;
+
+    if (!(image instanceof HTMLImageElement) || !image.classList.contains("server-icon")) return;
+    if (image.dataset.proxied) return;
+
+    image.dataset.proxied = "1";
+    const original = image.currentSrc || image.src;
+    image.src = `https://wsrv.nl/?url=${encodeURIComponent(original)}&w=96&h=96&fit=cover&output=png`;
+
+    /* The inline onerror hides the image; undo that for this first retry. */
+    setTimeout(() => image.classList.remove("broken"), 0);
+  },
+  true
+);
