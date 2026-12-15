@@ -10,6 +10,7 @@ const SOURCES = [
 ];
 
 const DATA_DIR = path.join(process.cwd(), "data");
+const DETAILS_DIR = path.join(DATA_DIR, "details");
 const SECRET_PATTERN = /cfxk_[A-Za-z0-9_-]{8,}/gi;
 
 const PROTO = `
@@ -72,6 +73,11 @@ function splitTags(value) {
 function isEnabled(value) {
   const normalized = String(value || "").trim().toLowerCase();
   return ["1", "true", "yes", "on", "enabled"].includes(normalized);
+}
+
+function shardKey(endpoint) {
+  const first = String(endpoint).charAt(0).toLowerCase();
+  return /[a-z0-9]/.test(first) ? first : "_";
 }
 
 function decodeServerStream(buffer) {
@@ -182,7 +188,7 @@ function normalizeServer(rawServer) {
     || [gametype, vars.sv_projectName ? "roleplay" : ""].filter(Boolean).join(",")
   );
 
-  const playerList = Array.isArray(data.players)
+  const playersList = Array.isArray(data.players)
     ? data.players.slice(0, 1024).map((player) => ({
         name: stripColorCodes(player.name) || "Unknown player",
         ping: Math.max(0, Number(player.ping) || 0)
@@ -197,15 +203,11 @@ function normalizeServer(rawServer) {
     ? data.connectEndPoints.map((entry) => redactSecrets(entry).trim()).filter(Boolean)
     : [];
 
-  return {
+  const list = {
     endpoint,
-    joinId: endpoint,
-    joinUrl: `https://cfx.re/join/${encodeURIComponent(endpoint)}`,
     name: stripColorCodes(vars.sv_projectName || data.hostname || "Unnamed server"),
     rawName: redactSecrets(vars.sv_projectName || data.hostname || "Unnamed server"),
     description: stripColorCodes(vars.sv_projectDesc || ""),
-    rawDescription: redactSecrets(vars.sv_projectDesc || ""),
-    iconVersion,
     icon: iconVersion > 0
       ? `https://frontend.cfx-services.net/api/servers/icon/${encodeURIComponent(endpoint)}/${iconVersion}.png`
       : "",
@@ -218,15 +220,20 @@ function normalizeServer(rawServer) {
     gameBuild: redactSecrets(vars.sv_enforceGameBuild || "").trim(),
     oneSync: isEnabled(vars.onesync_enabled) || isEnabled(vars.onesync),
     pureMode: isEnabled(vars.sv_pureMode) || isEnabled(vars.pureMode),
+    enhanced
+  };
+
+  const detail = {
     serverVersion: redactSecrets(data.server || "").trim(),
     upvotePower: Math.max(0, Number(data.upvotePower) || 0),
     burstPower: Math.max(0, Number(data.burstPower) || 0),
     protocol: Math.max(0, Number(data.protocol) || 0),
     resources,
-    playersList: playerList,
-    connectEndpoints,
-    enhanced
+    playersList,
+    connectEndpoints
   };
+
+  return { list, detail };
 }
 
 function calculateStats(servers) {
@@ -237,15 +244,38 @@ function calculateStats(servers) {
   };
 }
 
-async function writeJson(filename, value, pretty = false) {
-  const target = path.join(DATA_DIR, filename);
-  const sanitize = (key, item) => typeof item === "string" ? redactSecrets(item) : item;
+const sanitize = (key, item) => (typeof item === "string" ? redactSecrets(item) : item);
+
+async function writeJson(target, value, pretty = false) {
   const contents = pretty
     ? `${JSON.stringify(value, sanitize, 2)}\n`
     : JSON.stringify(value, sanitize);
 
+  await fs.mkdir(path.dirname(target), { recursive: true });
   await fs.writeFile(target, contents, "utf8");
-  console.log(`Wrote ${filename} (${(Buffer.byteLength(contents) / 1024 / 1024).toFixed(2)} MB)`);
+  return Buffer.byteLength(contents);
+}
+
+async function writeDetailShards(edition, entries) {
+  const shards = new Map();
+
+  for (const { list, detail } of entries) {
+    const key = shardKey(list.endpoint);
+
+    if (!shards.has(key)) {
+      shards.set(key, {});
+    }
+
+    shards.get(key)[list.endpoint] = detail;
+  }
+
+  let bytes = 0;
+
+  for (const [key, shard] of shards) {
+    bytes += await writeJson(path.join(DETAILS_DIR, edition, `${key}.json`), shard);
+  }
+
+  console.log(`Wrote ${shards.size} ${edition} detail shards (${(bytes / 1024 / 1024).toFixed(2)} MB)`);
 }
 
 async function main() {
@@ -259,43 +289,51 @@ async function main() {
   const unique = new Map();
 
   for (const rawServer of decoded) {
-    const server = normalizeServer(rawServer);
+    const entry = normalizeServer(rawServer);
 
-    if (server && !unique.has(server.endpoint)) {
-      unique.set(server.endpoint, server);
+    if (entry && !unique.has(entry.list.endpoint)) {
+      unique.set(entry.list.endpoint, entry);
     }
   }
 
-  const allServers = [...unique.values()].sort((a, b) => {
-    if (b.players !== a.players) {
-      return b.players - a.players;
+  const all = [...unique.values()].sort((a, b) => {
+    if (b.list.players !== a.list.players) {
+      return b.list.players - a.list.players;
     }
 
-    return a.name.localeCompare(b.name);
+    return a.list.name.localeCompare(b.list.name);
   });
 
-  const legacy = allServers.filter((server) => !server.enhanced);
-  const enhanced = allServers.filter((server) => server.enhanced);
+  const legacyEntries = all.filter((entry) => !entry.list.enhanced);
+  const enhancedEntries = all.filter((entry) => entry.list.enhanced);
 
-  if (!legacy.length && !enhanced.length) {
+  if (!all.length) {
     throw new Error("The stream decoded successfully, but no FiveM servers were found.");
   }
+
+  const legacy = legacyEntries.map((entry) => entry.list);
+  const enhanced = enhancedEntries.map((entry) => entry.list);
 
   const meta = {
     generatedAt: new Date().toISOString(),
     source: SOURCES[0],
-    totalServers: allServers.length,
-    totalPlayers: allServers.reduce((total, server) => total + server.players, 0),
+    totalServers: all.length,
+    totalPlayers: all.reduce((total, entry) => total + entry.list.players, 0),
     editions: {
       legacy: calculateStats(legacy),
       enhanced: calculateStats(enhanced)
     }
   };
 
-  await writeJson("legacy.json", legacy);
-  await writeJson("enhanced.json", enhanced);
-  await writeJson("meta.json", meta, true);
+  await fs.rm(DETAILS_DIR, { recursive: true, force: true });
 
+  const legacyBytes = await writeJson(path.join(DATA_DIR, "legacy.json"), legacy);
+  const enhancedBytes = await writeJson(path.join(DATA_DIR, "enhanced.json"), enhanced);
+  await writeJson(path.join(DATA_DIR, "meta.json"), meta, true);
+  await writeDetailShards("legacy", legacyEntries);
+  await writeDetailShards("enhanced", enhancedEntries);
+
+  console.log(`legacy.json ${(legacyBytes / 1024 / 1024).toFixed(2)} MB, enhanced.json ${(enhancedBytes / 1024 / 1024).toFixed(2)} MB`);
   console.log(`Legacy: ${legacy.length} servers, ${meta.editions.legacy.players} players`);
   console.log(`Enhanced: ${enhanced.length} servers, ${meta.editions.enhanced.players} players`);
 }

@@ -26,6 +26,52 @@ function notify(message) {
   notify.timeout = setTimeout(() => toast.classList.remove("visible"), 1800);
 }
 
+/* Lazy-load heavy per-server details (resources, players, versions) from sharded JSON. */
+const detailShardCache = new Map();
+const baseOpenDrawer = openDrawer;
+
+function detailShardKey(endpoint) {
+  const first = String(endpoint).charAt(0).toLowerCase();
+  return /[a-z0-9]/.test(first) ? first : "_";
+}
+
+async function loadServerDetails(server) {
+  if (server.detailsLoaded) return false;
+
+  const edition = server.enhanced ? "enhanced" : "legacy";
+  const url = `data/details/${edition}/${detailShardKey(server.endpoint)}.json`;
+
+  if (!detailShardCache.has(url)) {
+    const generatedAt = state.meta?.generatedAt || "";
+    detailShardCache.set(
+      url,
+      fetch(`${url}?v=${encodeURIComponent(generatedAt)}`)
+        .then((response) => (response.ok ? response.json() : {}))
+        .catch(() => ({}))
+    );
+  }
+
+  const shard = await detailShardCache.get(url);
+  const detail = shard[server.endpoint];
+  server.detailsLoaded = true;
+
+  if (!detail) return false;
+  Object.assign(server, detail);
+  return true;
+}
+
+openDrawer = function openDrawerWithDetails(server, options) {
+  baseOpenDrawer(server, options);
+
+  if (!server || server.detailsLoaded) return;
+
+  loadServerDetails(server).then((changed) => {
+    if (changed && state.openEndpoint === server.endpoint) {
+      baseOpenDrawer(server, { updateUrl: false });
+    }
+  });
+};
+
 function enhanceServerDrawer() {
   const content = document.getElementById("drawerContent");
   if (!content) return;
