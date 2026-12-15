@@ -1,6 +1,6 @@
 "use strict";
 
-/* Final feature pack: themes, random pick, compare, insights, exports, recents. */
+/* Final feature pack: themes, compare, insights, exports, recents. */
 (function () {
   if (typeof state === "undefined" || typeof elements === "undefined") return;
 
@@ -57,37 +57,6 @@
     document.body.append(overlay);
     onMount?.(overlay.querySelector(".x-dialog-body"), close);
     return overlay;
-  }
-
-  const quickActions = document.querySelector(".quick-actions");
-
-  if (quickActions) {
-    const randomButton = document.createElement("button");
-    randomButton.type = "button";
-    randomButton.className = "toolbar-button";
-    randomButton.id = "randomButton";
-    randomButton.textContent = "Surprise me";
-    randomButton.title = "Open a random server from the current results";
-    randomButton.addEventListener("click", openRandomServer);
-
-    const joinableButton = document.createElement("button");
-    joinableButton.type = "button";
-    joinableButton.className = "toolbar-button";
-    joinableButton.id = "joinableButton";
-    joinableButton.textContent = "Joinable now";
-    joinableButton.title = "Show servers with free slots and players online";
-    joinableButton.addEventListener("click", () => {
-      const active = elements.hideEmpty.checked && elements.hideFull.checked;
-      elements.hideEmpty.checked = !active;
-      elements.hideFull.checked = !active;
-      state.hideEmpty = !active;
-      state.hideFull = !active;
-      state.page = 1;
-      applyFilters();
-      notify(active ? "Showing every server again" : "Showing servers you can join right now");
-    });
-
-    quickActions.append(randomButton, joinableButton);
   }
 
   const themeButton = document.createElement("button");
@@ -149,13 +118,6 @@
       if (file) importFavorites(file);
       event.target.value = "";
     });
-  }
-
-  function openRandomServer() {
-    const pool = state.filtered.length ? state.filtered : state.servers;
-    if (!pool.length) { notify("No servers to pick from"); return; }
-    const server = pool[Math.floor(Math.random() * pool.length)];
-    window.openDrawer(server);
   }
 
   const compareSet = new Set();
@@ -437,7 +399,6 @@
     const dialogOpen = Boolean(document.querySelector(".x-overlay"));
 
     if (typing || dialogOpen || event.metaKey || event.ctrlKey) return;
-    if (event.key === "r") { event.preventDefault(); openRandomServer(); }
     if (event.key === "t") { event.preventDefault(); themeButton.click(); }
   });
 })();
