@@ -1,52 +1,24 @@
 # FiveM Static Server Browser
 
-A production-ready, single-page FiveM server browser designed for GitHub Pages. A scheduled GitHub Action downloads and decodes the official Cfx.re Protobuf server stream, then publishes lightweight JSON files under `data/`.
+A single-page FiveM server browser hosted on GitHub Pages. A GitHub Action downloads and decodes the official Cfx.re Protobuf server stream every hour, then deploys the result as static JSON alongside the site. Data is published as a Pages artifact, so it never enters git history and the repository stays small.
 
 ## Features
 
-- FiveM Legacy and FiveM Enhanced edition switching
-- Hourly automated data refresh through GitHub Actions
-- Browser-side check for new data every 5 minutes
-- Instant search, locale/tag/player filters, and sorting
-- Paginated server list designed for thousands of servers
-- Detailed server drawer with resources, metadata, and player list
-- One-click copy for the FiveM console connect command
-- No backend, database, or client-side Protobuf parsing
+- FiveM Legacy and Enhanced edition switching
+- Hourly automated data refresh and deploy
+- Browser check for new data every 5 minutes
+- Search, locale, tag, build, OneSync, Pure Mode and player-count filters
+- Favourites, shareable URLs, list and grid views, keyboard shortcuts
+- Server drawer with resources, metadata and players, loaded on demand
 
 ## Setup
 
-### 1. Create a GitHub repository
+1. Create a public GitHub repository.
+2. Push these files to the `main` branch.
+3. Open **Settings > Pages** and set **Source** to **GitHub Actions**.
+4. Open **Actions > Update FiveM server data and deploy site > Run workflow**.
 
-Create a new public repository, for example `fivem-server-browser`.
-
-### 2. Push these files
-
-From the project folder:
-
-```bash
-git init
-git add .
-git commit -m "Initial FiveM server browser"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/fivem-server-browser.git
-git push -u origin main
-```
-
-### 3. Enable GitHub Actions write permissions
-
-In the repository, open **Settings → Actions → General → Workflow permissions**, select **Read and write permissions**, and save.
-
-Then open **Actions → Update FiveM server data → Run workflow** to generate the first `data/*.json` files. The workflow also runs automatically every hour.
-
-### 4. Enable GitHub Pages
-
-Open **Settings → Pages**, set **Source** to **Deploy from a branch**, choose the `main` branch and the `/ (root)` folder, then save.
-
-Your site will be available at:
-
-```text
-https://YOUR_USERNAME.github.io/fivem-server-browser/
-```
+The site is then available at `https://YOUR_USERNAME.github.io/REPOSITORY_NAME/`.
 
 ## Local development
 
@@ -56,39 +28,14 @@ npm run fetch
 npx serve .
 ```
 
-Open the local URL printed by `serve`. Opening `index.html` directly with `file://` will prevent the browser from loading the JSON files.
+Open the printed local URL. Opening `index.html` through `file://` blocks the JSON requests.
 
 ## Data pipeline
 
-The fetcher:
+`scripts/fetch-servers.js` downloads `https://frontend.cfx-services.net/api/servers/streamRedir/`, decodes the length-prefixed `master.Server` messages, removes RedM servers, redacts Cfx server keys, and writes:
 
-1. Downloads `https://frontend.cfx-services.net/api/servers/streamRedir/`.
-2. Reads repeated little-endian `uint32` message lengths.
-3. Decodes each length-prefixed `master.Server` Protobuf message.
-4. Removes RedM servers and normalizes FiveM server data.
-5. Splits servers into `data/legacy.json` and `data/enhanced.json`.
-6. Writes `data/meta.json` with refresh time and aggregate counts.
+- `data/meta.json` for refresh time and totals
+- `data/legacy.json` and `data/enhanced.json` for the lightweight server lists
+- `data/details/<edition>/<first character>.json` for resources, players and versions, loaded when a server is opened
 
-Enhanced servers are detected through `enhancedHostSupport`, the game name, server variables, or gametype metadata.
-
-## Files
-
-```text
-.github/workflows/update-servers.yml
-scripts/fetch-servers.js
-data/legacy.json          generated automatically
-data/enhanced.json        generated automatically
-data/meta.json            generated automatically
-index.html
-styles.css
-app.js
-package.json
-README.md
-```
-
-## Notes
-
-- The official stream is roughly 20 MB. Do not fetch it directly from browser JavaScript.
-- GitHub Pages may take a short time to publish newly committed data after each workflow run.
-- Server icons are loaded directly from the Cfx icon CDN with a built-in fallback.
-- If the upstream stream is temporarily unavailable, the workflow fails without replacing the last good data files.
+The workflow assembles the site and data into one artifact and deploys it with `actions/deploy-pages`. Nothing generated is committed.
