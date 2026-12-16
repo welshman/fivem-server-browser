@@ -6,15 +6,6 @@ A single-page FiveM server browser hosted on GitHub Pages. A GitHub Action downl
 
 https://welshman.github.io/fivem-server-browser/
 
-## Features
-
-- FiveM Legacy and Enhanced edition switching
-- Hourly automated data refresh and deploy
-- Browser check for new data every 5 minutes
-- Search, locale, tag, build, OneSync, Pure Mode and player-count filters
-- Favourites, shareable URLs, list and grid views, keyboard shortcuts
-- Server drawer with resources, metadata and players, loaded on demand
-
 ## Setup
 
 1. Create a public GitHub repository.
