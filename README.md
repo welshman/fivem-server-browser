@@ -2,6 +2,10 @@
 
 A single-page FiveM server browser hosted on GitHub Pages. A GitHub Action downloads and decodes the official Cfx.re Protobuf server stream every hour, then deploys the result as static JSON alongside the site. Data is published as a Pages artifact, so it never enters git history and the repository stays small.
 
+## Demo
+
+https://welshman.github.io/fivem-server-browser/
+
 ## Features
 
 - FiveM Legacy and Enhanced edition switching
