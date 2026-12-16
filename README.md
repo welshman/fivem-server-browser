@@ -33,13 +33,3 @@ npx serve .
 ```
 
 Open the printed local URL. Opening `index.html` through `file://` blocks the JSON requests.
-
-## Data pipeline
-
-`scripts/fetch-servers.js` downloads `https://frontend.cfx-services.net/api/servers/streamRedir/`, decodes the length-prefixed `master.Server` messages, removes RedM servers, redacts Cfx server keys, and writes:
-
-- `data/meta.json` for refresh time and totals
-- `data/legacy.json` and `data/enhanced.json` for the lightweight server lists
-- `data/details/<edition>/<first character>.json` for resources, players and versions, loaded when a server is opened
-
-The workflow assembles the site and data into one artifact and deploys it with `actions/deploy-pages`. Nothing generated is committed.
